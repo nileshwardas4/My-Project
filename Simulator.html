@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NEET PG Question Simulator</title>
+<style>
+  :root {
+    --blue: #1976d2;
+    --orange: #ef6c00;
+    --green: #2e7d32;
+    --violet: #6a1b9a;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 6px 18px rgba(0,0,0,.06);
+    --dark-bg: #1f2937;
+    --dark-card: #374151;
+    --dark-text: #e5e7eb;
+    --dark-border: #4b5563;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    background: var(--bg); color: #111827; line-height: 1.45;
+  }
+  body.dark {
+    background: var(--dark-bg); color: var(--dark-text);
+  }
+  .wrap { max-width: 900px; margin: 28px auto; padding: 0 16px; }
+  h1 { margin: 0 0 18px; font-size: 28px; font-weight: 800; }
+  .grid { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .section { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .dark .section { background: var(--dark-card); border-color: var(--dark-border); }
+  .section header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); color: #fff; border-top-left-radius: 14px; border-top-right-radius: 14px; }
+  .dark .section header { border-bottom-color: var(--dark-border); }
+  .section header .dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: .9; }
+  .section header h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .section .body { padding: 16px; }
+  .green header { background: var(--green); }
+  .violet header { background: var(--violet); }
+  .blue header { background: var(--blue); }
+  label { font-weight: 700; font-size: 13px; color: #374151; }
+  .dark label { color: var(--dark-text); }
+  textarea, input, select, button { font: inherit; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; outline: none;
+  }
+  .dark textarea, .dark input[type="text"], .dark input[type="number"], .dark select {
+    background: var(--dark-card); color: var(--dark-text); border-color: var(--dark-border);
+  }
+  textarea:focus, input:focus, select:focus { border-color: #94a3b8; box-shadow: 0 0 0 3px rgba(148,163,184,.25); }
+  .row { display: grid; gap: 12px; }
+  .row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 700; transition: transform .05s ease, opacity .2s ease;
+    color: #fff; background: #111827;
+  }
+  button:hover { opacity: 0.9; }
+  button:active { transform: translateY(1px); }
+  .b-blue { background: var(--blue); }
+  .b-orange { background: var(--orange); }
+  .b-green { background: var(--green); }
+  .b-violet { background: var(--violet); }
+  .b-gray { background: #6b7280; }
+  .ghost { background: #fff; color: #111827; border: 1px solid var(--border); }
+  .dark .ghost { background: var(--dark-card); color: var(--dark-text); border-color: var(--dark-border); }
+  .quiz-question { margin-bottom: 20px; }
+  .quiz-question h3 { margin-bottom: 10px; }
+  .quiz-options input { margin-right: 8px; }
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+  .question-palette { margin: 10px 0; }
+  .question-palette span {
+    display: inline-block; width: 30px; text-align: center; margin: 5px; padding: 5px; border-radius: 4px; cursor: pointer;
+  }
+  .answered { background-color: var(--green); color: white; }
+  .unanswered { background-color: #d1d5db; }
+  .review { background-color: var(--orange); color: white; }
+  .results-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  .results-table th, .results-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+  .dark .results-table th, .dark .results-table td { border-color: var(--dark-border); }
+  .timer { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+  .exam-year-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .exam-year-buttons button { flex: 1 1 auto; min-width: 100px; }
+  .mode-toggle { position: fixed; top: 20px; right: 20px; padding: 8px 12px; }
+</style>
+</head>
+<body>
+  <button class="ghost mode-toggle" id="toggleMode">🌙 Dark Mode</button>
+  <div class="wrap">
+    <h1>NEET PG Question Simulator</h1>
+    <div class="grid">
+      <!-- Previous Year Questions -->
+      <div class="section green" id="prevYear">
+        <header><span class="dot"></span><h2>📅 Previous Year Questions</h2></header>
+        <div class="body">
+          <div class="row">
+            <label for="selectExam">Exam</label>
+            <select id="selectExam" aria-label="Select Exam">
+              <option value="">Select Exam</option>
+              <option value="NEET PG">NEET PG</option>
+              <option value="FMGE">FMGE</option>
+              <option value="INICET">INICET</option>
+              <option value="UPSC CMS">UPSC CMS</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Available Years</label>
+            <div class="exam-year-buttons" id="yearButtons"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Questions -->
+      <div class="section violet" id="createQuestions">
+        <header><span class="dot"></span><h2>🎯 Create Custom Quiz</h2></header>
+        <div class="body">
+          <div class="row">
+            <label for="selectNum">Number of Questions</label>
+            <select id="selectNum" aria-label="Select Number of Questions">
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="150">150</option>
+              <option value="200">200</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="selectTags">Tags (comma separated, optional)</label>
+            <input type="text" id="selectTags" placeholder="renal, endocrine, repeatedly done wrong" aria-label="Enter Tags" />
+          </div>
+          <div class="row">
+            <label for="selectCustomExam">Exam (optional)</label>
+            <select id="selectCustomExam" aria-label="Select Exam for Custom Quiz">
+              <option value="">All Exams</option>
+              <option value="NEET PG">NEET PG</option>
+              <option value="FMGE">FMGE</option>
+              <option value="INICET">INICET</option>
+              <option value="UPSC CMS">UPSC CMS</option>
+            </select>
+          </div>
+          <div class="btns">
+            <button class="b-violet" id="btnStartCustom">Start Custom Quiz</button>
+          </div>
+          <div class="btns">
+            <button class="b-gray" id="btnSortTags">Sort by Tags</button>
+            <button class="b-gray" id="btnSortExam">Sort by Exam</button>
+            <button class="b-gray" id="btnSortWrong">Sort by Repeatedly Done Wrong</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Simulator -->
+    <div class="section blue" id="simulator" style="display: none;">
+      <header><span class="dot"></span><h2>📝 Exam Simulator</h2></header>
+      <div class="body">
+        <div class="timer" id="timer">Time: 00:00:00</div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="question-palette" id="quizPalette"></div>
+        <div class="nav-buttons">
+          <button class="b-gray" id="btnPrev" aria-label="Previous Question">Previous</button>
+          <button class="b-orange" id="btnReview" aria-label="Mark for Review">Mark for Review</button>
+          <button class="ghost" id="btnClear" aria-label="Clear Response">Clear Response</button>
+          <button class="b-blue" id="btnNext" aria-label="Next Question">Next</button>
+          <button class="b-violet" id="btnSubmit" aria-label="Submit Quiz">Submit Quiz</button>
+          <button class="b-green" id="btnSaveProgress" aria-label="Save Progress">Save Progress</button>
+        </div>
+        <div class="results-table" id="quizResults" style="display: none;"></div>
+        <button class="b-green" id="btnReturn" style="display: none;" aria-label="Return to Selector">Return to Selector</button>
+        <button class="b-green" id="btnResume" style="display: none;" aria-label="Resume Saved Quiz">Resume Saved Quiz</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  // State
+  let questionBank = [];
+  let selectedQuestions = [];
+  let current = 0;
+  let responses = [];
+  let reviewStatus = [];
+  let postSubmit = false;
+  let timerInterval = null;
+  let timeElapsed = 0;
+  let userResponses = JSON.parse(localStorage.getItem('userResponses')) || {};
+
+  // Helpers
+  const byId = id => document.getElementById(id);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const formatTime = seconds => {
+    const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+    const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
+// NEW helper for PYQs
+function isPreviousYearTag(tags) {
+  return tags.some(t => {
+    const tag = t.toLowerCase();
+    return tag === "previous-year" || tag === "upsc_pyq";
+  });
+}  
+
+  // API Integration
+  async function getAllQuestions() {
+    try {
+      const response = await fetch('http://localhost:3000/api/questions');
+      if (!response.ok) throw new Error('Failed to fetch questions');
+      const questions = await response.json();
+      return questions.map(q => ({
+        ...q,
+        options: JSON.parse(q.options),
+        tags: JSON.parse(q.tags)
+      }));
+    } catch (e) {
+      alert('Error fetching questions: ' + e.message);
+      return [];
+    }
+  }
+
+  // Fetch questions on load
+  async function fetchQuestions() {
+    questionBank = await getAllQuestions();
+    updateExamYearButtons();
+    updateUserResponses();
+  }
+
+  function updateExamYearButtons() {
+    const exam = byId('selectExam').value;
+    const yearButtons = byId('yearButtons');
+    yearButtons.innerHTML = '';
+    if (!exam) {
+      yearButtons.innerHTML = '<div class="muted">Select an exam to see available years.</div>';
+      return;
+    }
+    const years = [...new Set(questionBank.filter(q => q.exam === exam && isPreviousYearTag(q.tags)).map(q => q.year).filter(y => y > 0))].sort((a, b) => b - a);
+    if (years.length === 0) {
+      yearButtons.innerHTML = '<div class="muted">No questions available for this exam.</div>';
+      return;
+    }
+    years.forEach(year => {
+      const count = questionBank.filter(q => q.exam === exam && q.year === year && isPreviousYearTag(q.tags)).length;
+      const btn = document.createElement('button');
+      btn.className = 'b-green';
+      btn.textContent = `${year} (${count} questions)`;
+      btn.setAttribute('aria-label', `Start quiz for ${exam} ${year}`);
+      btn.addEventListener('click', () => startPrevYearQuiz(exam, year));
+      yearButtons.appendChild(btn);
+    });
+  }
+
+  function updateUserResponses() {
+    questionBank.forEach(q => {
+      const responses = userResponses[q.id] || [];
+      const wrongCount = responses.filter(r => !r.correct).length;
+      if (wrongCount >= 2 && !q.tags.includes('repeatedly done wrong')) {
+        q.tags.push('repeatedly done wrong');
+        saveQuestionBank();
+      }
+    });
+  }
+
+  function saveQuestionBank() {
+    localStorage.setItem('questionBank', JSON.stringify(questionBank));
+  }
+
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timeElapsed = 0;
+    byId('timer').textContent = `Time: ${formatTime(timeElapsed)}`;
+    timerInterval = setInterval(() => {
+      timeElapsed++;
+      byId('timer').textContent = `Time: ${formatTime(timeElapsed)}`;
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function sortByTags() {
+    questionBank.sort((a, b) => a.tags.join(',').localeCompare(b.tags.join(',')));
+    saveQuestionBank();
+    alert('Questions sorted by tags.');
+  }
+
+  function sortByExam() {
+    questionBank.sort((a, b) => a.exam.localeCompare(b.exam));
+    saveQuestionBank();
+    alert('Questions sorted by exam.');
+  }
+
+  function sortByWrong() {
+    questionBank.sort((a, b) => {
+      const aWrong = (userResponses[a.id] || []).filter(r => !r.correct).length;
+      const bWrong = (userResponses[b.id] || []).filter(r => !r.correct).length;
+      return bWrong - aWrong;
+    });
+    saveQuestionBank();
+    alert('Questions sorted by repeatedly done wrong.');
+  }
+
+  function generateQuestions(filterFn, num) {
+    let filtered = questionBank.filter(filterFn);
+    if (filtered.length === 0) {
+      alert('No questions match the selected criteria!');
+      return false;
+    }
+    if (num && filtered.length < num) {
+      alert(`Only ${filtered.length} questions available, selecting all.`);
+      num = filtered.length;
+    }
+    selectedQuestions = num ? filtered.sort(() => Math.random() - 0.5).slice(0, num) : filtered;
+    responses = Array(selectedQuestions.length).fill(null);
+    reviewStatus = Array(selectedQuestions.length).fill(false);
+    current = 0;
+    postSubmit = false;
+    byId('prevYear').style.display = 'none';
+    byId('createQuestions').style.display = 'none';
+    byId('simulator').style.display = 'block';
+    byId('btnSubmit').style.display = 'block';
+    byId('btnSaveProgress').style.display = 'block';
+    byId('btnReturn').style.display = 'none';
+    byId('btnResume').style.display = localStorage.getItem('quizProgress') ? 'block' : 'none';
+    byId('quizResults').style.display = 'none';
+    startTimer();
+    loadQuestion(0);
+    updatePalette();
+    return true;
+  }
+
+  function startPrevYearQuiz(exam, year) {
+    generateQuestions(q => q.exam === exam && q.year === parseInt(year) && isPreviousYearTag(q.tags), null);
+  }
+
+  function startCustomQuiz() {
+    const tags = byId('selectTags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+    const exam = byId('selectCustomExam').value;
+    const num = parseInt(byId('selectNum').value) || 25;
+    const success = generateQuestions(q => {
+      const examMatch = !exam || q.exam === exam;
+      const tagMatch = tags.length === 0 || tags.some(tag => q.tags.includes(tag));
+      return examMatch && tagMatch;
+    }, num);
+    if (success) {
+      byId('selectCustomExam').value = '';
+      byId('selectTags').value = '';
+      byId('selectNum').value = '25';
+    }
+  }
+
+  function saveProgress() {
+    const progress = {
+      selectedQuestions,
+      responses,
+      reviewStatus,
+      current,
+      timeElapsed
+    };
+    localStorage.setItem('quizProgress', JSON.stringify(progress));
+    byId('btnResume').style.display = 'block';
+    alert('Quiz progress saved.');
+  }
+
+  function resumeQuiz() {
+    const progress = JSON.parse(localStorage.getItem('quizProgress'));
+    if (!progress) {
+      alert('No saved quiz found.');
+      return;
+    }
+    selectedQuestions = progress.selectedQuestions;
+    responses = progress.responses;
+    reviewStatus = progress.reviewStatus;
+    current = progress.current;
+    timeElapsed = progress.timeElapsed;
+    postSubmit = false;
+    byId('prevYear').style.display = 'none';
+    byId('createQuestions').style.display = 'none';
+    byId('simulator').style.display = 'block';
+    byId('btnSubmit').style.display = 'block';
+    byId('btnSaveProgress').style.display = 'block';
+    byId('btnReturn').style.display = 'none';
+    byId('btnResume').style.display = 'block';
+    byId('quizResults').style.display = 'none';
+    startTimer();
+    loadQuestion(current);
+    updatePalette();
+  }
+
+  function loadQuestion(index, reviewMode = false) {
+    const qDiv = byId('quizQuestion');
+    const q = selectedQuestions[index];
+    const userAns = responses[index];
+    const ansIndex = ['A', 'B', 'C', 'D'].indexOf(q.answer);
+    let statusText = '';
+    if (reviewMode && userAns !== null) {
+      statusText = userAns === ansIndex ? 'Correct' : 'Incorrect';
+    } else if (reviewMode) {
+      statusText = 'Not Answered';
+    }
+    qDiv.innerHTML = `
+      <div class="quiz-question">
+        <h3>Q${index + 1}: ${q.q}</h3>
+        ${q.img ? `<img src="${q.img}" style="max-width:100%;height:auto;margin-top:10px;" alt="Question image">` : ''}
+        <div class="quiz-options">
+          ${q.options.map((opt, i) => {
+            let status = '';
+            if (reviewMode) {
+              if (i === ansIndex) status = '✔️ ';
+              if (userAns === i && userAns !== ansIndex) status = '❌ ';
+            }
+            return `<div>
+              <input type="radio" name="option" id="opt${i}" value="${i}" ${userAns === i ? 'checked' : ''} ${reviewMode ? 'disabled' : ''} aria-label="Option ${String.fromCharCode(65 + i)}">
+              <label for="opt${i}">${status}${opt}</label>
+            </div>`;
+          }).join('')}
+        </div>
+        ${statusText ? `<div class="meta">${statusText}${q.explain ? `<br><strong>Explanation:</strong> ${q.explain}` : ''}</div>` : ''}
+      </div>
+    `;
+    updatePalette();
+  }
+
+  function prevQuestion() {
+    if (!postSubmit) saveResponse();
+    if (current > 0) current--;
+    loadQuestion(current, postSubmit);
+  }
+
+  function nextQuestion() {
+    if (!postSubmit) saveResponse();
+    if (current < selectedQuestions.length - 1) current++;
+    loadQuestion(current, postSubmit);
+  }
+
+  function markForReview() {
+    reviewStatus[current] = true;
+    nextQuestion();
+  }
+
+  function clearResponse() {
+    responses[current] = null;
+    loadQuestion(current);
+  }
+
+  function saveResponse() {
+    const opts = document.getElementsByName('option');
+    opts.forEach(opt => {
+      if (opt.checked) responses[current] = parseInt(opt.value);
+    });
+  }
+
+  function updatePalette() {
+    const palette = byId('quizPalette');
+    palette.innerHTML = selectedQuestions.map((_, i) => {
+      let cls = responses[i] !== null ? 'answered' : 'unanswered';
+      if (reviewStatus[i]) cls = 'review';
+      return `<span class="${cls}" onclick="goTo(${i})" aria-label="Go to question ${i + 1}">${i + 1}</span>`;
+    }).join('');
+  }
+
+  function goTo(i) {
+    if (!postSubmit) saveResponse();
+    current = i;
+    loadQuestion(i, postSubmit);
+  }
+
+  function submitQuiz() {
+    saveResponse();
+    stopTimer();
+    postSubmit = true;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let skippedCount = 0;
+    let resultHTML = '<table class="results-table"><tr><th>Q#</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th></tr>';
+    responses.forEach((res, i) => {
+      const q = selectedQuestions[i];
+      const ansIndex = ['A', 'B', 'C', 'D'].indexOf(q.answer);
+      const userAns = res !== null ? q.options[res] : '--';
+      const correctAns = q.options[ansIndex];
+      let result;
+      if (res === ansIndex) {
+        correctCount++;
+        result = '✔️';
+      } else if (res !== null) {
+        wrongCount++;
+        result = '❌';
+      } else {
+        skippedCount++;
+        result = 'Not Answered';
+      }
+      userResponses[q.id] = userResponses[q.id] || [];
+      userResponses[q.id].push({ answer: res, correct: res === ansIndex });
+      resultHTML += `<tr><td>${i + 1}</td><td>${userAns}</td><td>${correctAns}</td><td>${result}</td></tr>`;
+    });
+    localStorage.setItem('userResponses', JSON.stringify(userResponses));
+    updateUserResponses();
+    const finalScore = (correctCount * 4) - wrongCount;
+    resultHTML += `</table><p><strong>Correct:</strong> ${correctCount}, <strong>Wrong:</strong> ${wrongCount}, <strong>Skipped:</strong> ${skippedCount}, <strong>Final Score:</strong> ${finalScore} / ${selectedQuestions.length * 4}, <strong>Time:</strong> ${formatTime(timeElapsed)}</p>`;
+    byId('quizResults').style.display = 'block';
+    byId('quizResults').innerHTML = resultHTML;
+    byId('btnSubmit').style.display = 'none';
+    byId('btnSaveProgress').style.display = 'none';
+    byId('btnReturn').style.display = 'block';
+    byId('btnResume').style.display = 'none';
+    localStorage.removeItem('quizProgress');
+    loadQuestion(0, true);
+  }
+
+  function returnToMain() {
+    stopTimer();
+    byId('simulator').style.display = 'none';
+    byId('prevYear').style.display = 'block';
+    byId('createQuestions').style.display = 'block';
+    byId('quizResults').style.display = 'none';
+    byId('selectExam').value = '';
+    updateExamYearButtons();
+  }
+
+  // Dark Mode Toggle
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'true' : 'false');
+    byId('toggleMode').textContent = document.body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+  }
+
+  // Bind
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark');
+      byId('toggleMode').textContent = '☀️ Light Mode';
+    }
+    byId('toggleMode').addEventListener('click', toggleDarkMode);
+    byId('selectExam').addEventListener('change', updateExamYearButtons);
+    byId('btnStartCustom').addEventListener('click', startCustomQuiz);
+    byId('btnSortTags').addEventListener('click', sortByTags);
+    byId('btnSortExam').addEventListener('click', sortByExam);
+    byId('btnSortWrong').addEventListener('click', sortByWrong);
+    byId('btnPrev').addEventListener('click', prevQuestion);
+    byId('btnReview').addEventListener('click', markForReview);
+    byId('btnClear').addEventListener('click', clearResponse);
+    byId('btnNext').addEventListener('click', nextQuestion);
+    byId('btnSubmit').addEventListener('click', submitQuiz);
+    byId('btnSaveProgress').addEventListener('click', saveProgress);
+    byId('btnReturn').addEventListener('click', returnToMain);
+    byId('btnResume').addEventListener('click', resumeQuiz);
+    fetchQuestions();
+  });
+})();
+</script>
+</body>
+</html>

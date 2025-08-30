@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NEET PG Question Generator</title>
+<style>
+  :root {
+    --blue: #1976d2;
+    --orange: #ef6c00;
+    --green: #2e7d32;
+    --violet: #6a1b9a;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 6px 18px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    background: var(--bg); color: #111827; line-height: 1.45;
+  }
+  .wrap { max-width: 1180px; margin: 28px auto; padding: 0 16px; }
+  h1 { margin: 0 0 18px; font-size: 28px; font-weight: 800; }
+  .grid { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .section { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .section header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); color: #fff; border-top-left-radius: 14px; border-top-right-radius: 14px; }
+  .section header .dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: .9; }
+  .section header h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .section .body { padding: 16px; }
+  .blue header { background: var(--blue); }
+  .orange header { background: var(--orange); }
+  .green header { background: var(--green); }
+  .violet header { background: var(--violet); }
+  label { font-weight: 700; font-size: 13px; color: #374151; }
+  textarea, input, select, button { font: inherit; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; outline: none;
+  }
+  textarea:focus, input:focus, select:focus { border-color: #94a3b8; box-shadow: 0 0 0 3px rgba(148,163,184,.25); }
+  textarea { resize: vertical; }
+  .row { display: grid; gap: 12px; }
+  .row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 700; transition: transform .05s ease, opacity .2s ease;
+    color: #fff; background: #111827;
+  }
+  button:active { transform: translateY(1px); }
+  .b-blue { background: var(--blue); }
+  .b-orange { background: var(--orange); }
+  .b-green { background: var(--green); }
+  .b-violet { background: var(--violet); }
+  .b-gray { background: #6b7280; }
+  .ghost { background: #fff; color: #111827; border: 1px solid var(--border); }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt-cell { display: flex; gap: 8px; align-items: center; }
+  .opt-cell span { font-weight: 800; width: 20px; text-align: center; }
+  .opt-cell input { flex: 1; }
+  .card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
+  .card + .card { margin-top: 12px; }
+  .q-title { font-weight: 800; }
+  .q-opts { margin: 6px 0 4px 0; }
+  .q-opts div { padding: 2px 0; }
+  .meta { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .footerline { height: 1px; background: var(--border); margin: 10px 0; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { display: inline-block; padding: 2px 8px; background: #f3f4f6; border: 1px solid var(--border); border-radius: 999px; margin-right: 6px; margin-top: 4px; }
+  .checkbox { transform: translateY(1px); }
+  .inline-edit input, .inline-edit textarea, .inline-edit select { width: 100%; margin-top: 6px; }
+  .inline-edit .row { margin-top: 6px; }
+  .tag-btn { 
+    font-size: 13px; 
+    font-weight: 700; 
+    color: #374151; 
+    background: #f3f4f6; 
+    border: 1px solid var(--border); 
+    border-radius: 10px; 
+    padding: 6px 12px; 
+    cursor: pointer; 
+  }
+  .tag-btn:active { transform: translateY(1px); }
+  .copy-area { position: absolute; left: -9999px; opacity: 0; height: 0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>NEET PG Question Generator</h1>
+    <div class="grid">
+      <!-- Manual Creator -->
+      <section class="section blue">
+        <header><span class="dot"></span><h2>📝 Manual Question Creator</h2></header>
+        <div class="body">
+          <div class="row">
+            <label for="qText">Question</label>
+            <textarea id="qText" rows="3" placeholder="Enter the question stem..."></textarea>
+          </div>
+          <div class="row">
+            <label for="optionsText">Options (one per line, optional)</label>
+            <textarea id="optionsText" rows="4" placeholder="If you prefer, type A–D on separate lines here...\nA option...\nB option...\nC option...\nD option..."></textarea>
+          </div>
+          <div class="row">
+            <div class="muted">Or use the A–D boxes below. If any are filled, these will be used.</div>
+            <div class="options-grid" id="gridOptions">
+              <div class="opt-cell"><span>A</span><input type="text" id="optA" placeholder="Option A" /></div>
+              <div class="opt-cell"><span>B</span><input type="text" id="optB" placeholder="Option B" /></div>
+              <div class="opt-cell"><span>C</span><input type="text" id="optC" placeholder="Option C" /></div>
+              <div class="opt-cell"><span>D</span><input type="text" id="optD" placeholder="Option D" /></div>
+            </div>
+          </div>
+          <div class="row cols-2">
+            <div>
+              <label for="answer">Correct Answer (A/B/C/D or comma-separated for multi-correct, e.g., A,B,C)</label>
+              <input type="text" id="answer" placeholder="A or A,B,C" />
+              <label><input type="checkbox" id="multiCorrect" class="checkbox"> Multi-correct answer</label>
+            </div>
+            <div>
+              <label for="tags">Tags (comma separated, e.g., anatomy, physiology, Recent_NEET)</label>
+              <input type="text" id="tags" placeholder="anatomy, physiology, Recent_NEET" />
+              <div class="btns" style="margin-top: 8px;">
+                <button class="tag-btn" data-tag="Recent_NEET">Recent NEET</button>
+                <button class="tag-btn" data-tag="upsc_pyq">UPSC PYQ</button>
+                <button class="tag-btn" data-tag="INICET_pyq">INICET PYQ</button>
+                <button class="tag-btn" data-tag="FMGE_pyq">FMGE PYQ</button>
+                <button class="tag-btn" data-tag="Concept">Concept</button>
+                <button class="tag-btn" data-tag="Elimination Q">Elimination Q</button>
+                <button class="tag-btn" data-tag="Trap Q">Trap Q</button>
+                <button class="tag-btn" data-tag="Image Based Q">Image Based Q</button>
+                <button class="tag-btn" data-tag="Criteria">Criteria</button>
+                <button class="tag-btn" data-tag="Chhoti Copy">Chhoti Copy</button>
+                <button class="tag-btn" data-tag="Score">Score</button>
+                <button class="tag-btn" data-tag="Match the Following">Match the Following</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="previousYear" class="checkbox"> Mark as Previous Year Question</label>
+          </div>
+          <div class="row cols-2">
+            <div>
+              <label for="exam">Exam</label>
+              <select id="exam">
+                <option value="" disabled selected>Select an exam</option>
+                <option value="NEET PG">NEET PG</option>
+                <option value="FMGE">FMGE</option>
+                <option value="INICET">INICET</option>
+                <option value="UPSC CMS">UPSC CMS</option>
+              </select>
+            </div>
+            <div>
+              <label for="year">Year (e.g., 2023)</label>
+              <input type="number" id="year" placeholder="2023" />
+            </div>
+          </div>
+          <div class="row cols-2">
+            <div>
+              <label for="explain">Explanation / Notes (optional)</label>
+              <textarea id="explain" rows="2" placeholder="Short explanation or notes..."></textarea>
+            </div>
+            <div>
+              <label for="img">Image (URL or filename, optional)</label>
+              <input type="text" id="img" placeholder="images/xyz.png or xyz.png" />
+            </div>
+          </div>
+          <div class="btns">
+            <button class="b-blue" id="btnAddManual">Add to Question Bank</button>
+            <button class="ghost" id="btnClearManual">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bulk Extractor -->
+      <section class="section orange">
+        <header><span class="dot"></span><h2>🔄 Bulk Extractor</h2></header>
+        <div class="body">
+          <div class="row">
+            <label for="bulkInput">Paste raw MCQs block</label>
+            <textarea id="bulkInput" rows="10" placeholder="Paste questions with labeled options (A/B/C/D or (a)/(b)/(c)/(d)). Example:\nA 30-year-old male presents...\n1. Fasting blood glucose\n2. Urine osmolality\n3. Serum sodium\n4. Water deprivation test\n(a) 1, 2 and 3"></textarea>
+          </div>
+          <div class="row cols-2">
+            <div>
+              <label for="bulkExam">Exam</label>
+              <select id="bulkExam">
+                <option value="" disabled selected>Select an exam</option>
+                <option value="NEET PG">NEET PG</option>
+                <option value="FMGE">FMGE</option>
+                <option value="INICET">INICET</option>
+                <option value="UPSC CMS">UPSC CMS</option>
+              </select>
+            </div>
+            <div>
+              <label for="bulkYear">Year (e.g., 2023)</label>
+              <input type="number" id="bulkYear" placeholder="2023" />
+            </div>
+            </div>
+          <div class="row">
+            <div>
+              <label for="bulkTags">Tags (comma separated, e.g., anatomy, physiology, Recent_NEET)</label>
+              <input type="text" id="bulkTags" placeholder="anatomy, physiology, Recent_NEET" />
+              <div class="btns" style="margin-top: 8px;">
+                <button class="tag-btn" data-tag="Recent_NEET" data-target="bulkTags">Recent NEET</button>
+                <button class="tag-btn" data-tag="upsc_pyq" data-target="bulkTags">UPSC PYQ</button>
+                <button class="tag-btn" data-tag="INICET_pyq" data-target="bulkTags">INICET PYQ</button>
+                <button class="tag-btn" data-tag="FMGE_pyq" data-target="bulkTags">FMGE PYQ</button>
+                <button class="tag-btn" data-tag="Concept" data-target="bulkTags">Concept</button>
+                <button class="tag-btn" data-tag="Elimination Q" data-target="bulkTags">Elimination Q</button>
+                <button class="tag-btn" data-tag="Trap Q" data-target="bulkTags">Trap Q</button>
+                <button class="tag-btn" data-tag="Image Based Q" data-target="bulkTags">Image Based Q</button>
+                <button class="tag-btn" data-tag="Criteria" data-target="bulkTags">Criteria</button>
+                <button class="tag-btn" data-tag="Chhoti Copy" data-target="bulkTags">Chhoti Copy</button>
+                <button class="tag-btn" data-tag="Score" data-target="bulkTags">Score</button>
+                <button class="tag-btn" data-tag="Match the Following" data-target="bulkTags">Match the Following</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="bulkPreviousYear" class="checkbox"> Mark as Previous Year Question</label>
+            <label><input type="checkbox" id="bulkMultiCorrect" class="checkbox"> Multi-correct answer</label>
+          </div>
+          <div class="btns">
+            <button class="b-orange" id="btnStage">Stage Preview</button>
+            <button class="ghost" id="btnClearBulk">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Staged Preview -->
+      <section class="section orange">
+        <header><span class="dot"></span><h2>🧪 Staged Preview (from Bulk)</h2></header>
+        <div class="body">
+          <div id="stagedList"></div>
+          <div class="footerline"></div>
+          <div class="btns">
+            <button class="b-orange" id="btnAppendChecked">Append Checked → Question Bank</button>
+            <button class="ghost" id="btnClearStaged">Clear Staged</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Load / Resume JSON -->
+      <section class="section green">
+        <header><span class="dot"></span><h2>📂 Load / Resume from Existing JSON</h2></header>
+        <div class="body">
+          <div class="row">
+            <label for="jsonInput">Paste JSON array of questions</label>
+            <textarea id="jsonInput" rows="8" placeholder='[ {"id":"N08252025-0","q":"...","options":["A","B","C","D"],"answer":"A,B,C","img":null,"tags":["anatomy","Recent_NEET"],"explain":"...","exam":"NEET PG","year":2023,"repeat":0}, ... ]'></textarea>
+          </div>
+          <div class="btns">
+            <button class="b-green" id="btnLoadJSON">Load JSON → Question Bank</button>
+            <button class="ghost" id="btnCopyAllTop">📋 Copy All (JSON)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview & Export -->
+      <section class="section violet">
+        <header><span class="dot"></span><h2>📦 Preview & Export</h2></header>
+        <div class="body">
+          <div id="previewList"></div>
+          <div class="footerline"></div>
+          <div class="btns">
+            <button class="b-violet" id="btnCopyAll">📋 Copy All (JSON)</button>
+            <button class="b-green" id="btnExportFile">Export to JSON File</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  <textarea id="hiddenCopy" class="copy-area"></textarea>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // State
+  let questionBank = [];
+  let previewItems = [];
+  let stagedItems = [];
+  const questionCounts = new Map(); // Cache for exam/year question counts
+
+  // Helpers
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const byId = id => document.getElementById(id);
+  const copyToClipboard = text => {
+    const ta = byId('hiddenCopy');
+    ta.value = text;
+    ta.select();
+    document.execCommand('copy');
+  };
+  const getExamPrefix = exam => {
+    const e = (exam || '').toLowerCase();
+    if (e.includes('neet pg')) return 'N';
+    if (e.includes('fmge')) return 'F';
+    if (e.includes('inicet')) return 'I';
+    if (e.includes('upsc cms')) return 'U';
+    return 'X';
+  };
+  const nano = (exam, year, repeat) => {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(now.getFullYear());
+    const dateStr = `${dd}${mm}${yyyy}`;
+    const prefix = getExamPrefix(exam);
+    const key = `${exam}-${year || yyyy}`;
+    const count = (questionCounts.get(key) || 0) + 1;
+    questionCounts.set(key, count);
+    return `${prefix}${dateStr}-${repeat || 0}`;
+  };
+  const normAnswer = s => {
+    if (!s) return '';
+    s = s.toString().trim().toUpperCase();
+    const letters = s.split(',').map(l => l.trim().replace(/^\(?([A-D])\)?$/i, '$1')).filter(l => /^[A-D]$/.test(l));
+    return letters.join(',');
+  };
+  const normOptions = opts => {
+    if (!opts) return ["", "", "", ""];
+    if (Array.isArray(opts)) {
+      const arr = opts.slice(0, 4);
+      while (arr.length < 4) arr.push("");
+      return arr;
+    }
+    if (typeof opts === 'object') {
+      const pick = k => (opts[k] || opts[k.toLowerCase()] || opts[k.toUpperCase()] || '').toString();
+      return [pick('a'), pick('b'), pick('c'), pick('d')];
+    }
+    return ["", "", "", ""];
+  };
+  const normTags = t => {
+    if (!t) return [];
+    if (Array.isArray(t)) return t;
+    return t.toString().split(',').map(s => s.trim()).filter(Boolean);
+  };
+  const normalizeItem = obj => ({
+    id: (obj.id && String(obj.id)) || nano(obj.exam, obj.year, obj.repeat || 0),
+    q: String(obj.q || '').trim(),
+    options: normOptions(obj.options),
+    answer: normAnswer(obj.answer || ''),
+    explain: (obj.explain || obj.explanation || '').toString().trim(),
+    tags: normTags(obj.tags),
+    img: obj.img === '' ? null : (obj.img || null),
+    exam: String(obj.exam || '').trim(),
+    year: parseInt(obj.year) || 0,
+    repeat: parseInt(obj.repeat) || 0
+  });
+
+  // Database Operations
+  async function getAllQuestions() {
+    try {
+      const response = await fetch('http://localhost:3000/api/questions');
+      if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      const questions = await response.json();
+      questionCounts.clear();
+      questions.forEach(q => {
+        const key = `${q.exam}-${q.year}`;
+        questionCounts.set(key, (questionCounts.get(key) || 0) + 1);
+      });
+      return questions.map(q => ({
+        ...q,
+        options: JSON.parse(q.options || '[]'),
+        tags: JSON.parse(q.tags || '[]')
+      }));
+    } catch (e) {
+      alert(`Failed to fetch questions: ${e.message}. Ensure the backend server is running at http://localhost:3000 and SQL Server Express is configured (user: sa, password: 1234, server: 127.0.0.1, port: 1433).`);
+      return questionBank;
+    }
+  }
+
+  async function saveQuestion(item, isStaged = false) {
+    try {
+      const questions = await getAllQuestions();
+      const existing = questions.find(q => q.q.toLowerCase() === item.q.toLowerCase());
+      const normalizedItem = { ...item, repeat: parseInt(item.repeat) || 0 };
+      
+      normalizedItem.tags = Array.isArray(normalizedItem.tags) ? normalizedItem.tags : [];
+      
+      if (existing) {
+        normalizedItem.repeat = existing.repeat + 1;
+        if (!normalizedItem.tags.includes('repeated questions')) {
+          normalizedItem.tags.push('repeated questions');
+        }
+        const response = await fetch(`http://localhost:3000/api/questions/${existing.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...normalizedItem,
+            options: JSON.stringify(normalizedItem.options),
+            tags: JSON.stringify(normalizedItem.tags)
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        questionBank = questionBank.map(q => q.id === existing.id ? normalizedItem : q);
+        previewItems = previewItems.map(q => q.id === existing.id ? normalizedItem : q);
+        if (isStaged) {
+          stagedItems = stagedItems.map(q => q.id === existing.id ? normalizedItem : q);
+        }
+      } else {
+        const response = await fetch('http://localhost:3000/api/questions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...normalizedItem,
+            options: JSON.stringify(normalizedItem.options),
+            tags: JSON.stringify(normalizedItem.tags)
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        questionBank.unshift(normalizedItem);
+        previewItems.unshift(normalizedItem);
+        if (isStaged) {
+          stagedItems.unshift(normalizedItem);
+        }
+        const key = `${normalizedItem.exam}-${normalizedItem.year}`;
+        questionCounts.set(key, (questionCounts.get(key) || 0) + 1);
+      }
+      if (!isStaged) renderPreview();
+      else renderStaged();
+      return normalizedItem;
+    } catch (e) {
+      alert(`Failed to save question: ${e.message}. Ensure the backend server is running at http://localhost:3000 and SQL Server Express is configured (user: sa, password: 1234, server: 127.0.0.1, port: 1433).`);
+      return null;
+    }
+  }
+
+  async function removeQuestion(id, isStaged = false) {
+    try {
+      const response = await fetch(`http://localhost:3000/api/questions/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      questionBank = await getAllQuestions();
+      previewItems = questionBank.slice();
+      if (isStaged) {
+        stagedItems = stagedItems.filter(q => q.id !== id);
+        renderStaged();
+      }
+      renderPreview();
+    } catch (e) {
+      alert(`Failed to delete question: ${e.message}. Ensure the backend server is running at http://localhost:3000 and SQL Server Express is configured (user: sa, password: 1234, server: 127.0.0.1, port: 1433).`);
+    }
+  }
+
+  async function saveQuestionBank() {
+    questionBank = await getAllQuestions();
+    previewItems = questionBank.slice();
+    renderPreview();
+  }
+
+  function buildOptionsFromUI() {
+    const a = byId('optA').value.trim();
+    const b = byId('optB').value.trim();
+    const c = byId('optC').value.trim();
+    const d = byId('optD').value.trim();
+    if (a || b || c || d) return [a, b, c, d];
+    const lines = byId('optionsText').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    return [lines[0] || '', lines[1] || '', lines[2] || '', lines[3] || ''];
+  }
+
+  function clearManual() {
+    byId('qText').value = '';
+    byId('optionsText').value = '';
+    ['optA', 'optB', 'optC', 'optD', 'answer', 'explain', 'tags', 'img', 'exam', 'year', 'previousYear', 'multiCorrect'].forEach(id => byId(id).value = '');
+    byId('previousYear').checked = false;
+    byId('multiCorrect').checked = false;
+  }
+
+  function clearBulk() {
+    byId('bulkInput').value = '';
+    byId('bulkExam').value = '';
+    byId('bulkYear').value = '';
+    byId('bulkTags').value = '';
+    byId('bulkPreviousYear').checked = false;
+    byId('bulkMultiCorrect').checked = false;
+  }
+
+  // Renderers
+  function renderPreview() {
+    const list = byId('previewList');
+    list.innerHTML = '';
+    if (previewItems.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'muted';
+      empty.textContent = 'No questions in bank.';
+      list.appendChild(empty);
+      return;
+    }
+    previewItems.forEach((it, idx) => list.appendChild(renderPreviewCard(it, idx)));
+  }
+
+  function renderPreviewCard(it, idx) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const title = document.createElement('div');
+    title.className = 'q-title';
+    title.textContent = `Q${idx + 1}: ${it.q}`;
+    card.appendChild(title);
+    const opts = document.createElement('div');
+    opts.className = 'q-opts';
+    it.options.forEach((o, i) => {
+      const row = document.createElement('div');
+      row.textContent = `${String.fromCharCode(65 + i)}. ${o}`;
+      opts.appendChild(row);
+    });
+    card.appendChild(opts);
+    const ans = document.createElement('div');
+    ans.innerHTML = `<strong>Answer:</strong> ${it.answer || '-'}`;
+    card.appendChild(ans);
+    if (it.explain) {
+      const ex = document.createElement('div');
+      ex.innerHTML = `<strong>Explain:</strong> ${it.explain}`;
+      card.appendChild(ex);
+    }
+    if (it.img) {
+      const im = document.createElement('div');
+      im.innerHTML = `<strong>Image:</strong> ${it.img}`;
+      card.appendChild(im);
+    }
+    if (it.tags && it.tags.length) {
+      const tg = document.createElement('div');
+      tg.innerHTML = `<strong>Tags:</strong> `;
+      it.tags.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = t;
+        tg.appendChild(span);
+      });
+      card.appendChild(tg);
+    } else {
+      const tg = document.createElement('div');
+      tg.innerHTML = `<strong>Tags:</strong> —`;
+      card.appendChild(tg);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `<strong>Exam:</strong> ${it.exam || '-'} | <strong>Year:</strong> ${it.year || '-'} | <strong>Repeat:</strong> ${it.repeat || 0} | <strong>ID:</strong> ${it.id}`;
+    card.appendChild(meta);
+    const tools = document.createElement('div');
+    tools.className = 'tools';
+    tools.style.marginTop = '8px';
+    const bEdit = document.createElement('button');
+    bEdit.className = 'ghost';
+    bEdit.textContent = '📝 Edit';
+    bEdit.addEventListener('click', () => enterEdit(card, it, idx, false));
+    const bDel = document.createElement('button');
+    bDel.className = 'b-gray';
+    bDel.textContent = '🗑️ Delete';
+    bDel.addEventListener('click', () => removeQuestion(it.id));
+    tools.appendChild(bEdit);
+    tools.appendChild(bDel);
+    card.appendChild(tools);
+    return card;
+  }
+
+  function enterEdit(card, it, idx, isStaged) {
+    card.innerHTML = '';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'inline-edit';
+
+    const qLabel = document.createElement('label');
+    qLabel.textContent = 'Question';
+    wrapper.appendChild(qLabel);
+    const qArea = document.createElement('textarea');
+    qArea.rows = 3;
+    qArea.value = it.q;
+    wrapper.appendChild(qArea);
+
+    const optsLabel = document.createElement('label');
+    optsLabel.textContent = 'Options';
+    wrapper.appendChild(optsLabel);
+    const rowAB = document.createElement('div');
+    rowAB.className = 'row cols-2';
+    const inA = document.createElement('input');
+    inA.type = 'text';
+    inA.placeholder = 'Option A';
+    inA.value = it.options[0] || '';
+    const inB = document.createElement('input');
+    inB.type = 'text';
+    inB.placeholder = 'Option B';
+    inB.value = it.options[1] || '';
+    rowAB.appendChild(inA);
+    rowAB.appendChild(inB);
+    wrapper.appendChild(rowAB);
+    const rowCD = document.createElement('div');
+    rowCD.className = 'row cols-2';
+    const inC = document.createElement('input');
+    inC.type = 'text';
+    inC.placeholder = 'Option C';
+    inC.value = it.options[2] || '';
+    const inD = document.createElement('input');
+    inD.type = 'text';
+    inD.placeholder = 'Option D';
+    inD.value = it.options[3] || '';
+    rowCD.appendChild(inC);
+    rowCD.appendChild(inD);
+    wrapper.appendChild(rowCD);
+
+    const rowAnsImg = document.createElement('div');
+    rowAnsImg.className = 'row cols-2';
+    const ansLabel = document.createElement('label');
+    ansLabel.textContent = 'Correct Answer (A/B/C/D or comma-separated)';
+    const ans = document.createElement('input');
+    ans.type = 'text';
+    ans.placeholder = 'A or A,B,C';
+    ans.value = it.answer || '';
+    const imgLabel = document.createElement('label');
+    imgLabel.textContent = 'Image (optional)';
+    const img = document.createElement('input');
+    img.type = 'text';
+    img.placeholder = 'images/xyz.png';
+    img.value = it.img || '';
+    rowAnsImg.appendChild(ansLabel);
+    rowAnsImg.appendChild(ans);
+    rowAnsImg.appendChild(imgLabel);
+    rowAnsImg.appendChild(img);
+    wrapper.appendChild(rowAnsImg);
+
+    const multiCorrectLabel = document.createElement('label');
+    multiCorrectLabel.textContent = 'Multi-correct answer';
+    wrapper.appendChild(multiCorrectLabel);
+    const multiCorrect = document.createElement('input');
+    multiCorrect.type = 'checkbox';
+    multiCorrect.className = 'checkbox';
+    multiCorrect.checked = it.answer.includes(',');
+    wrapper.appendChild(multiCorrect);
+
+    const tagsLabel = document.createElement('label');
+    tagsLabel.textContent = 'Tags (comma separated, e.g., anatomy, physiology, Recent_NEET)';
+    wrapper.appendChild(tagsLabel);
+    const tagsInput = document.createElement('input');
+    tagsInput.type = 'text';
+    tagsInput.placeholder = 'anatomy, physiology, Recent_NEET';
+    tagsInput.value = (it.tags || []).join(', ');
+    wrapper.appendChild(tagsInput);
+
+    const tagButtons = document.createElement('div');
+    tagButtons.className = 'btns';
+    tagButtons.style.marginTop = '8px';
+    const tagsList = ['Recent_NEET', 'upsc_pyq', 'INICET_pyq', 'FMGE_pyq', 'Concept', 'Elimination Q', 'Trap Q', 'Image Based Q', 'Criteria', 'Chhoti Copy', 'Score', 'Match the Following'];
+    tagsList.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.className = 'tag-btn';
+      btn.textContent = tag;
+      btn.dataset.tag = tag;
+      btn.addEventListener('click', () => {
+        const current = tagsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!current.includes(tag)) {
+          tagsInput.value = [...current, tag].join(', ');
+        }
+      });
+      tagButtons.appendChild(btn);
+    });
+    wrapper.appendChild(tagButtons);
+
+    const prevYearLabel = document.createElement('label');
+    prevYearLabel.textContent = 'Previous Year Question';
+    wrapper.appendChild(prevYearLabel);
+    const prevYear = document.createElement('input');
+    prevYear.type = 'checkbox';
+    prevYear.className = 'checkbox';
+    prevYear.checked = it.tags.includes('previous-year');
+    wrapper.appendChild(prevYear);
+
+    const rowExamYear = document.createElement('div');
+    rowExamYear.className = 'row cols-2';
+    const examLabel = document.createElement('label');
+    examLabel.textContent = 'Exam';
+    const exam = document.createElement('select');
+    exam.innerHTML = `
+      <option value="" disabled ${!it.exam ? 'selected' : ''}>Select an exam</option>
+      <option value="NEET PG" ${it.exam === 'NEET PG' ? 'selected' : ''}>NEET PG</option>
+      <option value="FMGE" ${it.exam === 'FMGE' ? 'selected' : ''}>FMGE</option>
+      <option value="INICET" ${it.exam === 'INICET' ? 'selected' : ''}>INICET</option>
+      <option value="UPSC CMS" ${it.exam === 'UPSC CMS' ? 'selected' : ''}>UPSC CMS</option>
+    `;
+    const yearLabel = document.createElement('label');
+    yearLabel.textContent = 'Year';
+    const year = document.createElement('input');
+    year.type = 'number';
+    year.placeholder = '2023';
+    year.value = it.year || '';
+    rowExamYear.appendChild(examLabel);
+    rowExamYear.appendChild(exam);
+    rowExamYear.appendChild(yearLabel);
+    rowExamYear.appendChild(year);
+    wrapper.appendChild(rowExamYear);
+
+    const repeatLabel = document.createElement('label');
+    repeatLabel.textContent = 'Times Repeated in Exams';
+    wrapper.appendChild(repeatLabel);
+    const repeat = document.createElement('input');
+    repeat.type = 'number';
+    repeat.min = '0';
+    repeat.value = it.repeat || 0;
+    repeat.readOnly = true;
+    wrapper.appendChild(repeat);
+
+    const expLabel = document.createElement('label');
+    expLabel.textContent = 'Explanation / Notes (optional)';
+    wrapper.appendChild(expLabel);
+    const exp = document.createElement('textarea');
+    exp.rows = 2;
+    exp.placeholder = 'Short explanation or notes...';
+    exp.value = it.explain || '';
+    wrapper.appendChild(exp);
+
+    const idLabel = document.createElement('label');
+    idLabel.textContent = 'ID (auto-generated, editable)';
+    wrapper.appendChild(idLabel);
+    const idInput = document.createElement('input');
+    idInput.type = 'text';
+    idInput.value = it.id;
+    wrapper.appendChild(idInput);
+
+    const tools = document.createElement('div');
+    tools.className = 'btns';
+    const save = document.createElement('button');
+    save.className = 'b-violet';
+    save.textContent = '💾 Save';
+    const cancel = document.createElement('button');
+    cancel.className = 'ghost';
+    cancel.textContent = 'Cancel';
+    save.addEventListener('click', async () => {
+      const parsedTags = normTags(tagsInput.value);
+      if (prevYear.checked) {
+        if (!parsedTags.includes('previous-year')) parsedTags.push('previous-year');
+        if (!parsedTags.includes('pyq')) parsedTags.push('pyq');
+      }
+      const updated = normalizeItem({
+        id: idInput.value,
+        q: qArea.value,
+        options: [inA.value, inB.value, inC.value, inD.value],
+        answer: ans.value,
+        explain: exp.value,
+        tags: parsedTags,
+        img: img.value,
+        exam: exam.value,
+        year: parseInt(year.value) || 0,
+        repeat: it.repeat
+      });
+      if (isStaged) {
+        stagedItems[idx] = updated;
+        renderStaged();
+      } else {
+        const questions = await getAllQuestions();
+        if (questions.some(q => q.q.toLowerCase() === updated.q.toLowerCase() && q.id !== updated.id)) {
+          alert('This question already exists in the bank!');
+          return;
+        }
+        try {
+          const response = await fetch(`http://localhost:3000/api/questions/${it.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...updated, options: JSON.stringify(updated.options), tags: JSON.stringify(updated.tags) })
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          await saveQuestionBank();
+        } catch (e) {
+          alert(`Failed to update question: ${e.message}. Ensure the backend server is running at http://localhost:3000 and SQL Server Express is configured (user: sa, password: 1234, server: 127.0.0.1, port: 1433).`);
+        }
+      }
+    });
+    cancel.addEventListener('click', () => isStaged ? renderStaged() : renderPreview());
+    tools.appendChild(save);
+    tools.appendChild(cancel);
+    wrapper.appendChild(tools);
+    card.appendChild(wrapper);
+  }
+
+  function renderStaged() {
+    const list = byId('stagedList');
+    list.innerHTML = '';
+    if (stagedItems.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'muted';
+      empty.textContent = 'No questions staged.';
+      list.appendChild(empty);
+      return;
+    }
+    stagedItems.forEach((it, idx) => list.appendChild(renderStagedCard(it, idx)));
+  }
+
+  function renderStagedCard(it, idx) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'checkbox';
+    check.checked = true;
+    check.dataset.idx = idx;
+    card.appendChild(check);
+    const title = document.createElement('div');
+    title.className = 'q-title';
+    title.textContent = `Q${idx + 1}: ${it.q}`;
+    card.appendChild(title);
+    const opts = document.createElement('div');
+    opts.className = 'q-opts';
+    it.options.forEach((o, i) => {
+      const row = document.createElement('div');
+      row.textContent = `${String.fromCharCode(65 + i)}. ${o}`;
+      opts.appendChild(row);
+    });
+    card.appendChild(opts);
+    const ans = document.createElement('div');
+    ans.innerHTML = `<strong>Answer:</strong> ${it.answer || '-'}`;
+    card.appendChild(ans);
+    if (it.explain) {
+      const ex = document.createElement('div');
+      ex.innerHTML = `<strong>Explain:</strong> ${it.explain}`;
+      card.appendChild(ex);
+    }
+    if (it.img) {
+      const im = document.createElement('div');
+      im.innerHTML = `<strong>Image:</strong> ${it.img}`;
+      card.appendChild(im);
+    }
+    if (it.tags && it.tags.length) {
+      const tg = document.createElement('div');
+      tg.innerHTML = `<strong>Tags:</strong> `;
+      it.tags.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = t;
+        tg.appendChild(span);
+      });
+      card.appendChild(tg);
+    } else {
+      const tg = document.createElement('div');
+      tg.innerHTML = `<strong>Tags:</strong> —`;
+      card.appendChild(tg);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `<strong>Exam:</strong> ${it.exam || '-'} | <strong>Year:</strong> ${it.year || '-'} | <strong>Repeat:</strong> ${it.repeat || 0} | <strong>ID:</strong> ${it.id}`;
+    card.appendChild(meta);
+    const tools = document.createElement('div');
+    tools.className = 'tools';
+    tools.style.marginTop = '8px';
+    const bEdit = document.createElement('button');
+    bEdit.className = 'ghost';
+    bEdit.textContent = '📝 Edit';
+    bEdit.addEventListener('click', () => enterEdit(card, it, idx, true));
+    const bDel = document.createElement('button');
+    bDel.className = 'b-gray';
+    bDel.textContent = '🗑️ Delete';
+    bDel.addEventListener('click', () => {
+      stagedItems = stagedItems.filter((_, i) => i !== idx);
+      renderStaged();
+    });
+    tools.appendChild(bEdit);
+    tools.appendChild(bDel);
+    card.appendChild(tools);
+    return card;
+  }
+
+  function exportFile() {
+    const json = JSON.stringify(questionBank, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'question_bank.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function addManual() {
+    const q = byId('qText').value.trim();
+    if (!q) { alert('Enter a question.'); return; }
+    const options = buildOptionsFromUI();
+    if (!options.some(opt => opt)) { alert('Provide at least one option.'); return; }
+    const answer = normAnswer(byId('answer').value);
+    const isMultiCorrect = byId('multiCorrect').checked;
+    if (answer && !answer.match(isMultiCorrect ? /^[A-D](,[A-D])*$/ : /^[A-D]$/)) {
+      alert(isMultiCorrect ? 'Answer must be comma-separated A-D (e.g., A,B,C)' : 'Answer must be a single letter A, B, C, or D');
+      return;
+    }
+    const tags = normTags(byId('tags').value);
+    if (byId('previousYear').checked) {
+      if (!tags.includes('previous-year')) tags.push('previous-year');
+      if (!tags.includes('pyq')) tags.push('pyq');
+    }
+    const item = normalizeItem({
+      q,
+      options,
+      answer,
+      explain: byId('explain').value,
+      tags,
+      img: byId('img').value,
+      exam: byId('exam').value,
+      year: byId('year').value,
+      repeat: 0
+    });
+    await saveQuestion(item);
+    clearManual();
+  }
+
+  async function stageBulk() {
+    const raw = byId('bulkInput').value.trim();
+    if (!raw) { alert('Paste some MCQs first.'); return; }
+    const exam = byId('bulkExam').value.trim();
+    const year = parseInt(byId('bulkYear').value) || 0;
+    const tags = normTags(byId('bulkTags').value);
+    const isMultiCorrect = byId('bulkMultiCorrect').checked;
+    if (byId('bulkPreviousYear').checked) {
+      if (!tags.includes('previous-year')) tags.push('previous-year');
+      if (!tags.includes('pyq')) tags.push('pyq');
+    }
+    const blocks = raw.split(/(?:\n\s*){2,}(?=^\s*(?:\d+\.|\([a-d]\)|[A-Da-d]\.|\w))/im).map(b => b.trim()).filter(Boolean);
+    stagedItems = [];
+    for (const block of blocks) {
+      // Split at lettered options only, keeping numbered lines in stem
+      const split = block.split(/\n(?=\s*(?:\([a-d]\)|[A-Da-d]\.))/i);
+      let qStem = split.length ? split.shift().trim() : '';
+      const optText = split.join('\n').trim();
+      // Match options starting with (a), (b), A., B., etc.
+      const optMatches = optText.match(/\s*(?:\([a-d]\)|[A-Da-d]\.)\s*[^\n]*(?=(?:\n\s*(?:\([a-d]\)|[A-Da-d]\.)|$))/gi) || [];
+      const opts = ['', '', '', ''];
+      optMatches.forEach(m => {
+        const letterMatch = m.match(/^\s*\(([a-d])\)\s*([^\n]*)/i);
+        if (letterMatch) {
+          const idx = letterMatch[1].toUpperCase().charCodeAt(0) - 65;
+          opts[idx] = letterMatch[2].trim();
+        } else {
+          const altLetterMatch = m.match(/^\s*([A-Da-d])\.\s*([^\n]*)/i);
+          if (altLetterMatch) {
+            const idx = altLetterMatch[1].toUpperCase().charCodeAt(0) - 65;
+            opts[idx] = altLetterMatch[2].trim();
+          }
+        }
+      });
+      if (!opts.some(opt => opt)) continue;
+      let ans = '';
+      const ansMatch = block.match(/(?:^|\n)\s*Ans(?:wer)?\s*[:.-]?\s*([A-Da-d](?:,[A-Da-d])*)/i);
+      if (ansMatch) {
+        ans = normAnswer(ansMatch[1]);
+      }
+      if (ans && !ans.match(isMultiCorrect ? /^[A-D](,[A-D])*$|^[A-D]$/ : /^[A-D]$/)) continue;
+      const item = normalizeItem({ q: qStem, options: opts, answer: ans, exam, year, tags, explain: '', img: null, repeat: 0 });
+      stagedItems.push(item);
+    }
+    if (stagedItems.length === 0) {
+      alert('No valid questions parsed from input. Ensure options are lettered ((a), A., etc.). Answer is optional and can be added later via Edit.');
+      return;
+    }
+    renderStaged();
+  }
+
+  async function appendChecked() {
+    const checks = $$('.checkbox:checked', byId('stagedList'));
+    if (checks.length === 0) { alert('Select at least one question to append.'); return; }
+    let added = 0;
+    for (const c of checks) {
+      const idx = parseInt(c.dataset.idx);
+      const item = stagedItems[idx];
+      if (await saveQuestion(item, true)) added++;
+    }
+    stagedItems = [];
+    renderStaged();
+    alert(`${added} question(s) added or updated in bank.`);
+  }
+
+  function clearStaged() {
+    stagedItems = [];
+    renderStaged();
+  }
+
+  async function loadJSON() {
+    const raw = byId('jsonInput').value.trim();
+    if (!raw) { alert('Paste a JSON array first.'); return; }
+    try {
+      const json = JSON.parse(raw);
+      if (!Array.isArray(json)) { alert('JSON must be an array of questions.'); return; }
+      let added = 0;
+      for (const obj of json) {
+        const item = normalizeItem(obj);
+        if (await saveQuestion(item)) added++;
+      }
+      alert(`${added} question(s) added or updated in bank.`);
+      byId('jsonInput').value = '';
+    } catch (e) {
+      alert(`Invalid JSON: ${e.message}`);
+    }
+  }
+
+  function copyAll() {
+    copyToClipboard(JSON.stringify(questionBank, null, 2));
+    alert('Question bank copied to clipboard as JSON.');
+  }
+
+  // Tag Button Handler
+  function addTagButtonListeners() {
+    $$('button[data-tag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target || 'tags';
+        const input = byId(targetId);
+        const tag = btn.dataset.tag;
+        const current = input.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!current.includes(tag)) {
+          input.value = [...current, tag].join(', ');
+        }
+      });
+    });
+  }
+
+  // Bind
+  document.addEventListener('DOMContentLoaded', async () => {
+    questionBank = await getAllQuestions();
+    previewItems = questionBank.slice();
+    renderPreview();
+    byId('btnAddManual').addEventListener('click', addManual);
+    byId('btnClearManual').addEventListener('click', clearManual);
+    byId('btnStage').addEventListener('click', stageBulk);
+    byId('btnClearBulk').addEventListener('click', clearBulk);
+    byId('btnAppendChecked').addEventListener('click', appendChecked);
+    byId('btnClearStaged').addEventListener('click', clearStaged);
+    byId('btnLoadJSON').addEventListener('click', loadJSON);
+    byId('btnCopyAllTop').addEventListener('click', copyAll);
+    byId('btnCopyAll').addEventListener('click', copyAll);
+    byId('btnExportFile').addEventListener('click', exportFile);
+    addTagButtonListeners();
+    renderStaged();
+  });
+})();
+</script>
+</body>
+</html>
